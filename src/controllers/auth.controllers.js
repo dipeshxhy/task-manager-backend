@@ -1,5 +1,6 @@
 import { asyncHandler } from "../utils/async-handler.js";
 import { ApiResponse } from "../utils/api-response.js";
+import { ApiError } from "../utils/api-error.js";
 import User from "../models/user.models.js";
 import {
   sendMail,
@@ -23,6 +24,7 @@ export const registerUser = asyncHandler(async (req, res) => {
           "User with given email or username already exists",
         ),
       );
+    // throw new ApiError(400, "User with given email or username already exists");
   }
   const newUser = await User.create({ email, username, password, fullname });
 
@@ -321,4 +323,14 @@ export const getProfile = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(new ApiResponse(200, user, "User profile fetched successfully"));
+});
+
+export const getAllUsers = asyncHandler(async (req, res) => {
+  const users = await User.find().select("-password -refreshToken -__v");
+  if (!users) {
+    return res.status(404).json(new ApiResponse(404, null, "No users found"));
+  }
+  return res
+    .status(200)
+    .json(new ApiResponse(200, users, "All users fetched successfully"));
 });

@@ -79,7 +79,11 @@ userSchema.methods.isPasswordMatched = async function (enteredPassword) {
 };
 
 userSchema.methods.generateAccessToken = function () {
-  const payload = { userId: this._id, username: this.username };
+  const payload = {
+    userId: this._id,
+    username: this.username,
+    role: this.role,
+  };
   const token = jwt.sign(payload, process.env.ACCESS_TOKEN_SECRET, {
     expiresIn: process.env.ACCESS_TOKEN_EXPIRY,
   });
@@ -87,7 +91,11 @@ userSchema.methods.generateAccessToken = function () {
 };
 
 userSchema.methods.generateRefreshToken = function () {
-  const payload = { userId: this._id, username: this.username };
+  const payload = {
+    userId: this._id,
+    username: this.username,
+    role: this.role,
+  };
   const token = jwt.sign(payload, process.env.REFRESH_TOKEN_SECRET, {
     expiresIn: process.env.REFRESH_TOKEN_EXPIRY,
   });
